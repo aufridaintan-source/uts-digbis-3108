@@ -53,6 +53,37 @@
         </div>
     </section>
 
+    <!-- Partners Grid -->
+    <section id="partners" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="mb-10 text-center">
+            <span class="inline-block px-4 py-1.5 bg-slate-100 text-slate-600 rounded-full text-sm font-bold uppercase tracking-wider">Partner Resmi</span>
+            <h2 class="text-3xl font-extrabold mt-4">Mitra yang Mendukung AmikomEventHub</h2>
+            <p class="text-slate-500 mt-2 max-w-2xl mx-auto">Platform AmikomEventHub didukung oleh partner dari berbagai kategori untuk menjadikan event lebih mudah ditemukan dan dikelola.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @forelse($partners as $partner)
+                <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col items-center text-center gap-4 hover:shadow-xl transition">
+                    <div class="w-full h-28 flex items-center justify-center">
+                        @if($partner->logo_url)
+                            <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="max-h-24 max-w-full object-contain" />
+                        @else
+                            <div class="h-20 w-full flex items-center justify-center rounded-2xl bg-slate-100 text-slate-500">Logo tidak tersedia</div>
+                        @endif
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-bold text-slate-900">{{ $partner->name }}</h3>
+                        <p class="text-sm text-slate-500">Kategori: Partner Platform AmikomEventHub</p>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-1 sm:col-span-2 lg:col-span-4 bg-slate-50 rounded-3xl border border-slate-200 p-10 text-center text-slate-500">
+                    Belum ada partner yang terdaftar untuk saat ini.
+                </div>
+            @endforelse
+        </div>
+    </section>
+
     <!-- Events Grid -->
     <section id="events" class="max-w-7xl mx-auto px-6 py-20">
 
@@ -64,11 +95,16 @@
                 <p class="text-slate-500 font-medium">Jangan sampai ketinggalan acara seru minggu ini!</p>
             </div>
             <!-- Blok Navigasi Filter Kategori -->
-            <div class="flex gap-4">
-                <a href="/" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-black transition">Semua Kategori</a>
+            <div class="flex flex-wrap gap-3">
+                <a href="/" class="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 text-slate-700 font-semibold transition hover:bg-gray-300">
+                    Semua Kategori
+                </a>
                 @foreach($categories as $cat)
                     <a href="/?category={{ $cat->slug }}"
-                       class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded shadow-sm transition">
+                       class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition {{ request('category') === $cat->slug ? 'bg-indigo-600 text-white shadow-lg' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">
+                        @if($cat->image_url)
+                            <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="h-6 w-6 rounded-full object-cover" />
+                        @endif
                         {{ $cat->name }}
                     </a>
                 @endforeach
@@ -80,11 +116,14 @@
                 @foreach($events as $event)
                 <div class="group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden">
                     <div class="relative overflow-hidden aspect-[3/4]">
-                        <img src="https://placehold.co/200x600" alt="{{ $event->title }}"
+                        <img src="{{ $event->poster_path ? asset('storage/' . $event->poster_path) : 'https://placehold.co/200x600' }}" alt="{{ $event->title }}"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                        <div
-                            class="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur rounded-lg text-xs font-bold uppercase text-indigo-600">
-                            {{ $event->category->name }}</div>
+                        <div class="absolute top-4 left-4 flex items-center gap-2 bg-white/90 backdrop-blur rounded-full px-3 py-1 text-xs font-bold uppercase text-indigo-600">
+                            @if($event->category->image_url)
+                                <img src="{{ $event->category->image_url }}" alt="{{ $event->category->name }}" class="h-6 w-6 rounded-full object-cover" />
+                            @endif
+                            <span>{{ $event->category->name }}</span>
+                        </div>
                     </div>
                     <div class="p-6">
                         <h3 class="text-xl font-bold mb-2 group-hover:text-indigo-600 transition">{{ $event->title }}</h3>
